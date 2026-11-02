@@ -1,0 +1,19 @@
+package com.yuda16.textrpg.repositories;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.yuda16.textrpg.entities.Scene;
+
+@Repository
+public interface SceneRepository extends JpaRepository<Scene, Integer> {
+	@Query("FROM Scene WHERE bookId = :bookId")
+	List<Scene> findAllByBookId(int bookId);
+
+	@Query(value = "SELECT * FROM Scene WHERE bookId = :bookId ORDER BY id DESC LIMIT 1", nativeQuery = true)
+	Scene findLatestSceneByBookId(@Param("bookId") int bookId);
+}
