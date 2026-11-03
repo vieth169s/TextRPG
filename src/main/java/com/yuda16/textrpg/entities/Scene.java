@@ -31,7 +31,7 @@ public class Scene implements java.io.Serializable {
 	@Column(name = "id", nullable = false)
 	private Integer id;
 
-	@Column(name = "bookId")
+	@Column(name = "book_id")
 	private Integer bookId;
 
 	@Column(name = "act", length = 100)

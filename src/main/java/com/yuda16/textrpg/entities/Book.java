@@ -20,14 +20,14 @@ public class Book {
 	@Column(name = "id", nullable = false)
 	private Integer id;
 
-	@Column(name = "title", length = 100)
-	private String title;
-
 	@Column(name = "series", length = 100)
 	private String series;
 
-	@Column(name = "seriesNo")
+	@Column(name = "series_no")
 	private Integer seriesNo;
+
+	@Column(name = "title", length = 100)
+	private String title;
 
 	@Column(name = "status")
 	private Byte status = 1;
@@ -59,14 +59,6 @@ public class Book {
 		this.id = id;
 	}
 
-	public String getTitle() {
-		return title;
-	}
-
-	public void setTitle(String title) {
-		this.title = title;
-	}
-
 	public String getSeries() {
 		return series;
 	}
@@ -81,6 +73,14 @@ public class Book {
 
 	public void setSeriesNo(Integer seriesNo) {
 		this.seriesNo = seriesNo;
+	}
+
+	public String getTitle() {
+		return title;
+	}
+
+	public void setTitle(String title) {
+		this.title = title;
 	}
 
 	public Byte getStatus() {

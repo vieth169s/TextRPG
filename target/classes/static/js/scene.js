@@ -428,19 +428,19 @@ document.addEventListener("DOMContentLoaded", () => {
     /* Adjacency map: defines which sectors are reachable from each sector */
     const adjacency = {
         "north-gate": ["north-ext"],
-        "north-ext": ["north-gate", "central-1f"],
-        "central-1f": ["north-ext", "south-ext", "east-1f", "west-1f", "east-2f", "west-2f"],
-        "south-ext": ["central-1f", "south-gate"],
-        "south-gate": ["south-ext"],
-        "west-1f": ["central-1f"],
-        "east-1f": ["central-1f"],
-        "west-2f": ["central-1f"],
-        "east-2f": ["central-1f"]
+        "north-ext": ["north-gate", "foyer-1f"],
+        "foyer-1f": ["north-ext", "south-yard", "east-1f", "west-1f", "east-2f", "west-2f"],
+        "south-yard": ["foyer-1f", "south-gate"],
+        "south-gate": ["south-yard"],
+        "west-1f": ["foyer-1f"],
+        "east-1f": ["foyer-1f"],
+        "west-2f": ["foyer-1f"],
+        "east-2f": ["foyer-1f"]
     };
 
     const sectors = Array.from(document.querySelectorAll('.sector[id]'));
     const facilities = Array.from(document.querySelectorAll('.facility'));
-    let current = "central-1f"; // starting location
+    let current = "foyer-1f"; // starting location
 
     /* updateMap: applies enabled/disabled/selected classes based on current sector */
     function updateMap() {

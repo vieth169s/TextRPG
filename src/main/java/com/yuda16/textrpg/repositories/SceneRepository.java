@@ -14,6 +14,6 @@ public interface SceneRepository extends JpaRepository<Scene, Integer> {
 	@Query("FROM Scene WHERE bookId = :bookId")
 	List<Scene> findAllByBookId(int bookId);
 
-	@Query(value = "SELECT * FROM Scene WHERE bookId = :bookId ORDER BY id DESC LIMIT 1", nativeQuery = true)
+	@Query(value = "SELECT * FROM Scene WHERE book_id = :bookId ORDER BY id DESC LIMIT 1", nativeQuery = true)
 	Scene findLatestSceneByBookId(@Param("bookId") int bookId);
 }
