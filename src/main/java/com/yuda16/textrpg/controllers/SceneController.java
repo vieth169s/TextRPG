@@ -64,11 +64,11 @@ public class SceneController {
 			Scene scene = sceneService.findLatestSceneByBookId(book.getId());
 			List<Lore> lores = loreService.findAll();
 			Map<Category, List<Lore>> loresByCategory = new LinkedHashMap<>();
-			for (Category category : Category.values()) {
-				List<Lore> matching = lores.stream().filter(l -> category.name().equalsIgnoreCase(l.getCategory())
-						|| category.getName().equalsIgnoreCase(l.getCategory())).toList();
+			for (Category categoryValue : Category.values()) {
+				List<Lore> matching = lores.stream().filter(l -> categoryValue.name().equalsIgnoreCase(l.getCategory())
+						|| categoryValue.getName().equalsIgnoreCase(l.getCategory())).toList();
 				if (!matching.isEmpty()) {
-					loresByCategory.put(category, matching);
+					loresByCategory.put(categoryValue, matching);
 				}
 			}
 			modelMap.addAttribute("loresByCategory", loresByCategory);

@@ -110,319 +110,288 @@
 						</div>
 					</div>
 				</div>
+				<!-- /Scrollable lores list -->
+			</div>
+			<!-- /panel-lores -->
 
-				<!-- Objects Items section -->
-				<div class="lores-section-header" data-section="objects"
-					style="margin-top: 4px;">
-					<span class="csh-label">Objects / Items</span> <span
-						class="csh-count">3 entries</span> <span class="csh-arrow">&#9660;</span>
+			<!-- Snippets tab panel (stub — to be developed later) -->
+			<div class="sb-tab-panel" id="panel-snippets">
+				<div class="sb-tab-placeholder">Snippets — coming soon</div>
+			</div>
+
+			<!-- Chats tab panel (stub — to be developed later) -->
+			<div class="sb-tab-panel" id="panel-chats">
+				<div class="sb-tab-placeholder">Chats — coming soon</div>
+			</div>
+
+			<!-- Bottom bar: account avatar + Help / Prompts / Export -->
+			<div class="sb-bottom">
+				<button class="sb-icon-btn" title="Account"
+					style="width: 28px; height: 28px; border-radius: 50%; background: var(--accent2); color: #fff; font-size: 11px; font-weight: bold; flex-shrink: 0;">K</button>
+				<div class="sb-bottom-labels">
+					<button class="sb-bottom-text-btn" title="Help">&#63; Help</button>
+					<button class="sb-bottom-text-btn" title="Prompts">&#128196;
+						Prompts</button>
+					<button class="sb-bottom-text-btn" title="Export">&#8599;
+						Export</button>
 				</div>
-				<div class="lores-section-items" id="section-objects">
+			</div>
 
-					<!-- Entry: Black crisscross halter evening gown -->
-					<div class="lore" data-id="black-gown">
-						<div class="ce-portrait-img" title="Upload image"
-							data-entry="black-gown">
-							<span class="ce-portrait-placeholder">&#128248;</span> <img
-								class="ce-portrait" style="display: none;" alt="item">
+		</div>
+		<!-- /sidebar -->
+
+
+		<!-- ======= LORE DETAILS FORM ======= -->
+		<!-- Slides out from the right edge of the sidebar when a lore entry is selected -->
+		<form id="lore-details" th:object="${lore}">
+
+			<!-- Right-edge drag handle for resizing this form -->
+			<div id="ld-resizer"></div>
+
+			<!-- Top bar: Pin (stub) + Close -->
+			<div class="ld-topbar">
+				<button class="ld-pin-btn" title="Pin panel" type="button">&#128204;
+					Pin</button>
+				<div class="ld-topbar-sep"></div>
+				<button class="ld-close" id="ld-close" title="Close" type="button">&times;</button>
+			</div>
+
+			<!-- Header: category label, editable name, role badge, portrait upload -->
+			<div class="ld-header">
+				<div class="ld-header-left">
+					<!-- Category dropdown -->
+					<span> &#128220; <select class="ld-category"
+						id="ld-category" th:field=*{category}>
+							<option th:each="category : ${categories}" th:value="${category}"
+								th:text="${category.name}"></option>
+					</select>
+					</span>
+					<!-- Editable entry name -->
+					<input class="ld-name" id="ld-name" type="text" th:field="*{name}"
+						spellcheck="false">
+					<div class="ld-role-row">
+						<input class="ld-role" id="ld-role" type="text"
+							placeholder="Select or type..." autocomplete="off">
+						<ul id="role-dropdown" class="role-dropdown">
+							<li th:each="role : ${roles}" th:text="${role}">
+						</ul>
+					</div>
+				</div>
+				<!-- Portrait image — click to upload -->
+				<div class="ld-portrait-wrap" id="ld-portrait-wrap"
+					title="Click to upload portrait">
+					<!-- Show placeholder only if portraitPath is empty or null -->
+					<span class="ld-portrait-placeholder" id="ld-portrait-placeholder">&#128100;</span>
+					<!-- Show image if portraitPath is present -->
+					<img class="ld-portrait-img" id="ld-portrait-img" alt="portrait"
+						th:src="${lore.portraitPath}">
+					<div class="ld-portrait-overlay">Upload</div>
+					<input type="file" class="ld-portrait-input" id="ld-portrait-input"
+						accept="image/*">
+				</div>
+			</div>
+
+			<!-- Stats bar: sparkline mention chart (columns populated by JS) -->
+			<div class="ld-stats">
+				<div class="ld-mentions-bar" id="ld-mentions-bar"></div>
+				<div class="ld-mentions-count">
+					<strong id="ld-mentions-n">0</strong> mentions
+				</div>
+			</div>
+
+			<!-- Sub-tabs: Details (active) / Research / Relations / Mentions / Tracking (stubs) -->
+			<div class="ld-tabs">
+				<button class="ld-tab active" data-cdtab="details" type="button">Details</button>
+				<button class="ld-tab disabled" data-cdtab="research"
+					title="Coming soon" type="button">Research</button>
+				<button class="ld-tab disabled" data-cdtab="relations"
+					title="Coming soon" type="button">Relations</button>
+				<button class="ld-tab disabled" data-cdtab="mentions"
+					title="Coming soon" type="button">Mentions</button>
+				<button class="ld-tab disabled" data-cdtab="tracking"
+					title="Coming soon" type="button">Tracking</button>
+			</div>
+
+			<!-- Scrollable body -->
+			<div class="ld-body" id="ld-body">
+
+				<!-- Details tab content -->
+				<div id="ld-tab-details">
+
+					<!-- Keywords / Aliases field -->
+					<div class="ld-keyword-label">
+						Keywords / Aliases <span
+							style="color: var(--text-faint); font-size: 10px; font-weight: normal;">&#9432;</span>
+						<span
+							style="color: var(--text-faint); font-size: 10px; font-weight: normal;">&#10010;</span>
+					</div>
+					<div class="ld-keyword-hint">Key names are detected in your
+						prose and won't be spell-checked.</div>
+					<input class="ld-keyword-input" id="ld-keyword-input" type="text"
+						placeholder="e.g. Beast King, Caineghis">
+
+					<!-- Description field -->
+					<div class="ld-desc-label">
+						Description <span
+							style="color: var(--text-faint); font-size: 10px; font-weight: normal;">&#9432;</span>
+						<span
+							style="color: var(--text-faint); font-size: 10px; font-weight: normal;">&#10010;</span>
+					</div>
+					<div class="ld-desc-hint">Write about all the necessary
+						details. Be specific, but concise.</div>
+					<textarea class="ld-desc-textarea" id="ld-desc-textarea"
+						placeholder="Describe this entry…"></textarea>
+
+					<!-- Extra fields (populated by JS for future field types) -->
+					<div id="ld-extra-fields"></div>
+					<input id="ld-id" type="hidden" th:field="*{id}" />
+
+				</div>
+				<!-- /ld-tab-details -->
+
+			</div>
+			<!-- /ld-body -->
+
+			<!-- Bottom bar: word count + Progressions / History (stubs) + Copy -->
+			<div class="ld-bottom-bar">
+				<span class="ld-word-count" id="ld-word-count">0 words</span>
+				<div class="ld-bottom-sep"></div>
+				<!-- Progressions stub (to be developed later) -->
+				<button class="ld-bottom-btn" id="ld-progressions-btn"
+					title="Progressions — coming soon" type="button">&#8635;
+					Progressions</button>
+				<!-- History stub (to be developed later) -->
+				<button class="ld-bottom-btn" id="ld-history-btn"
+					title="History — coming soon" type="button">&#128336;
+					History</button>
+				<!-- Copy: copies full text of description textarea to clipboard -->
+				<button class="ld-bottom-btn" id="ld-copy-btn"
+					title="Copy description" type="button">&#128203; Copy</button>
+			</div>
+
+		</form>
+		<!-- /lore-details -->
+
+
+		<!-- ======= MAIN AREA ======= -->
+		<form id="main" th:object="${scene}">
+
+			<!-- TOOLBAR: Plan / Write / Chat / Preview + manuscript stats -->
+			<div id="toolbar">
+				<button class="tb-tab">Plan</button>
+				<button class="tb-tab active">Write</button>
+				<button class="tb-tab">Chat</button>
+				<button class="tb-tab">Preview</button>
+				<div class="tb-sep"></div>
+				<span class="tb-info">Everything &nbsp;|&nbsp; Full
+					Manuscript</span> <span class="tb-info" style="color: var(--text-faint);">10,712
+					words &nbsp;&middot;&nbsp; 42 pages</span>
+			</div>
+
+			<!-- WRITE PANEL: 2×2 grid of resizable frames -->
+			<div id="write-panel">
+
+				<!-- MAP FRAME (top-left): clickable map for location navigation -->
+				<div class="frame" id="map-frame">
+					<div class="map">
+						<div id="north-gate" class="sector">North Gate</div>
+						<div id="north-ext" class="sector">
+							<div class="sector">North Exterior</div>
+							<div class="facility sauna">Sauna</div>
+							<div class="facility garden">Labyrinthine Garden</div>
+							<div class="facility tennis">Tennis Court</div>
+							<div class="facility pool">Outdoor Pool</div>
 						</div>
-						<div class="ce-body">
-							<div class="ce-header">
-								<span class="ce-name">Black crisscross halter evening
-									gown</span>
-							</div>
-							<div class="ce-desc">She wears a risqué black crisscross
-								halter evening gown. The cut-out design tantalizingly…</div>
+						<div id="west-1f" class="sector">
+							<div class="sector">West Wing 1F</div>
+							<div class="facility hguest1">High-end Guestroom 1</div>
+							<div class="facility guest1">Guestroom 1</div>
+							<div class="facility hguest2">High-end Guestroom 2</div>
+							<div class="facility hguest3">High-end Guestroom 3</div>
+							<div class="facility guest2">Guestroom 2</div>
 						</div>
+						<div id="foyer-1f" class="sector">
+							<div class="sector">Grand Foyer</div>
+							<div class="facility gym">Gym</div>
+							<div class="facility pub">Pub</div>
+							<div class="facility spa">Spa</div>
+							<div class="facility dining">Dining Room</div>
+							<div class="facility meet">Meeting Room</div>
+						</div>
+						<div id="east-1f" class="sector">
+							<div class="sector">East Wing 1F</div>
+							<div class="facility lib">Library</div>
+							<div class="facility master">Master Suite</div>
+							<div class="facility family">Family Room</div>
+							<div class="facility assist">Assistant Room</div>
+							<div class="facility office">Personal Office</div>
+						</div>
+						<div id="west-2f" class="sector">
+							<div class="sector">West Wing 2F</div>
+							<div class="facility butler">Butler Room</div>
+							<div class="facility kitchen">Kitchen Room</div>
+							<div class="facility maid">Multi Maid Rooms</div>
+						</div>
+						<div id="south-yard" class="sector">
+							<div class="sector">South Courtyard</div>
+							<div class="facility patio">Patio</div>
+							<div class="facility stable">Horse Stable</div>
+							<div class="facility garage">Garage</div>
+						</div>
+						<div id="east-2f" class="sector">
+							<div class="sector">East Wing 2F</div>
+							<div class="facility cinema">Private Cinema</div>
+							<div class="facility film">Film Studio</div>
+							<div class="facility multi">Multi Guest Rooms X</div>
+						</div>
+						<div id="south-gate" class="sector">South Gate</div>
 					</div>
-
 				</div>
-				<!-- /Objects Items section -->
+				<!-- /map-frame -->
 
-			</div>
-			<!-- /Scrollable lores list -->
-
-		</div>
-		<!-- /panel-lores -->
-
-		<!-- Snippets tab panel (stub — to be developed later) -->
-		<div class="sb-tab-panel" id="panel-snippets">
-			<div class="sb-tab-placeholder">Snippets — coming soon</div>
-		</div>
-
-		<!-- Chats tab panel (stub — to be developed later) -->
-		<div class="sb-tab-panel" id="panel-chats">
-			<div class="sb-tab-placeholder">Chats — coming soon</div>
-		</div>
-
-		<!-- Bottom bar: account avatar + Help / Prompts / Export -->
-		<div class="sb-bottom">
-			<button class="sb-icon-btn" title="Account"
-				style="width: 28px; height: 28px; border-radius: 50%; background: var(--accent2); color: #fff; font-size: 11px; font-weight: bold; flex-shrink: 0;">K</button>
-			<div class="sb-bottom-labels">
-				<button class="sb-bottom-text-btn" title="Help">&#63; Help</button>
-				<button class="sb-bottom-text-btn" title="Prompts">&#128196;
-					Prompts</button>
-				<button class="sb-bottom-text-btn" title="Export">&#8599;
-					Export</button>
-			</div>
-		</div>
-
-	</div>
-	<!-- /sidebar -->
-
-
-	<!-- ======= LORE DETAILS FORM ======= -->
-	<!-- Slides out from the right edge of the sidebar when a lore entry is selected -->
-	<form id="lore-details" th:object="${lore}">
-
-		<!-- Right-edge drag handle for resizing this form -->
-		<div id="ld-resizer"></div>
-
-		<!-- Top bar: Pin (stub) + Close -->
-		<div class="ld-topbar">
-			<button class="ld-pin-btn" title="Pin panel" type="button">&#128204;
-				Pin</button>
-			<div class="ld-topbar-sep"></div>
-			<button class="ld-close" id="ld-close" title="Close" type="button">&times;</button>
-		</div>
-
-		<!-- Header: category label, editable name, role badge, portrait upload -->
-		<div class="ld-header">
-			<div class="ld-header-left">
-				<!-- Category dropdown -->
-				<span> &#128220; <select class="ld-category" id="ld-category"
-					th:field=*{category}>
-						<option th:each="category : ${categories}" th:value="${category}"
-							th:text="${category.name}"></option>
-				</select>
-				</span>
-				<!-- Editable entry name -->
-				<input class="ld-name" id="ld-name" type="text" th:field="*{name}"
-					spellcheck="false">
-				<div class="ld-role-row">
-					<input class="ld-role" id="ld-role" type="text"
-						placeholder="Select or type..." autocomplete="off">
-					<ul id="role-dropdown" class="role-dropdown">
-						<li th:each="role : ${roles}" th:text="${role}">
-					</ul>
+				<!-- SUMMARY FRAME (top-right): current scene synopsis -->
+				<div class="frame" id="sum-frame">
+					<div class="scene-title">Scene Summary</div>
+					<p>Act [[${scene.act}]] - Chapter [[${scene.chapter}]]</p>
+					<!-- Scene summary: plain text only -->
+					<div class="scene-text" id="scene-sum" contenteditable="true"
+						spellcheck="true" th:text="*{summary}"></div>
 				</div>
-			</div>
-			<!-- Portrait image — click to upload -->
-			<div class="ld-portrait-wrap" id="ld-portrait-wrap"
-				title="Click to upload portrait">
-				<!-- Show placeholder only if portraitPath is empty or null -->
-				<span class="ld-portrait-placeholder" id="ld-portrait-placeholder">&#128100;</span>
-				<!-- Show image if portraitPath is present -->
-				<img class="ld-portrait-img" id="ld-portrait-img" alt="portrait"
-					th:src="${lore.portraitPath}">
-				<div class="ld-portrait-overlay">Upload</div>
-				<input type="file" class="ld-portrait-input" id="ld-portrait-input"
-					accept="image/*">
-			</div>
-		</div>
+				<!-- /sum-frame -->
 
-		<!-- Stats bar: sparkline mention chart (columns populated by JS) -->
-		<div class="ld-stats">
-			<div class="ld-mentions-bar" id="ld-mentions-bar"></div>
-			<div class="ld-mentions-count">
-				<strong id="ld-mentions-n">0</strong> mentions
-			</div>
-		</div>
+				<!-- PLOT FRAME (bottom-left): narrative scene plot + player input -->
+				<div class="frame" id="plot-frame">
+					<!-- Contenteditable prose area (acts as a manuscript page; supports floating format toolbar) -->
+					<!-- Scene plot: stored HTML rendered unescaped (sanitized on save) -->
+					<div id="scene-plot" class="scene-text" contenteditable="true"
+						spellcheck="true" th:utext="*{plot}"></div>
 
-		<!-- Sub-tabs: Details (active) / Research / Relations / Mentions / Tracking (stubs) -->
-		<div class="ld-tabs">
-			<button class="ld-tab active" data-cdtab="details" type="button">Details</button>
-			<button class="ld-tab disabled" data-cdtab="research"
-				title="Coming soon" type="button">Research</button>
-			<button class="ld-tab disabled" data-cdtab="relations"
-				title="Coming soon" type="button">Relations</button>
-			<button class="ld-tab disabled" data-cdtab="mentions"
-				title="Coming soon" type="button">Mentions</button>
-			<button class="ld-tab disabled" data-cdtab="tracking"
-				title="Coming soon" type="button">Tracking</button>
-		</div>
-
-		<!-- Scrollable body -->
-		<div class="ld-body" id="ld-body">
-
-			<!-- Details tab content -->
-			<div id="ld-tab-details">
-
-				<!-- Keywords / Aliases field -->
-				<div class="ld-keyword-label">
-					Keywords / Aliases <span
-						style="color: var(--text-faint); font-size: 10px; font-weight: normal;">&#9432;</span>
-					<span
-						style="color: var(--text-faint); font-size: 10px; font-weight: normal;">&#10010;</span>
+					<!-- Player input: textarea + Send button -->
+					<div class="text-input-row">
+						<textarea id="player-input" rows="2"
+							placeholder="Type an action or note…"></textarea>
+						<button class="send-btn">Send</button>
+					</div>
 				</div>
-				<div class="ld-keyword-hint">Key names are detected in your
-					prose and won't be spell-checked.</div>
-				<input class="ld-keyword-input" id="ld-keyword-input" type="text"
-					placeholder="e.g. Beast King, Caineghis">
+				<!-- /plot-frame -->
 
-				<!-- Description field -->
-				<div class="ld-desc-label">
-					Description <span
-						style="color: var(--text-faint); font-size: 10px; font-weight: normal;">&#9432;</span>
-					<span
-						style="color: var(--text-faint); font-size: 10px; font-weight: normal;">&#10010;</span>
+				<!-- IMAGE FRAME (bottom-right): AI artwork display + column/row resizer handles -->
+				<!-- Resizers are placed here so they sit exactly on the shared grid borders -->
+				<div class="frame" id="img-frame">
+					<!-- Column resizer: drag to adjust left/right column split -->
+					<div class="v-resizer" id="col-resizer"></div>
+					<!-- Row resizer: drag to adjust top/bottom row split -->
+					<div class="h-resizer" id="row-resizer"></div>
+					<div id="img-placeholder">Artwork appears here.</div>
+					<div class="img-label">AI image generation — coming soon</div>
 				</div>
-				<div class="ld-desc-hint">Write about all the necessary
-					details. Be specific, but concise.</div>
-				<textarea class="ld-desc-textarea" id="ld-desc-textarea"
-					placeholder="Describe this entry…"></textarea>
-
-				<!-- Extra fields (populated by JS for future field types) -->
-				<div id="ld-extra-fields"></div>
-				<input id="ld-id" type="hidden" th:field="*{id}" />
+				<!-- /img-frame -->
 
 			</div>
-			<!-- /ld-tab-details -->
-
-		</div>
-		<!-- /ld-body -->
-
-		<!-- Bottom bar: word count + Progressions / History (stubs) + Copy -->
-		<div class="ld-bottom-bar">
-			<span class="ld-word-count" id="ld-word-count">0 words</span>
-			<div class="ld-bottom-sep"></div>
-			<!-- Progressions stub (to be developed later) -->
-			<button class="ld-bottom-btn" id="ld-progressions-btn"
-				title="Progressions — coming soon" type="button">&#8635;
-				Progressions</button>
-			<!-- History stub (to be developed later) -->
-			<button class="ld-bottom-btn" id="ld-history-btn"
-				title="History — coming soon" type="button">&#128336;
-				History</button>
-			<!-- Copy: copies full text of description textarea to clipboard -->
-			<button class="ld-bottom-btn" id="ld-copy-btn"
-				title="Copy description" type="button">&#128203; Copy</button>
-		</div>
-
-	</form>
-	<!-- /lore-details -->
-
-
-	<!-- ======= MAIN AREA ======= -->
-	<form id="main" th:object="${scene}">
-
-		<!-- TOOLBAR: Plan / Write / Chat / Preview + manuscript stats -->
-		<div id="toolbar">
-			<button class="tb-tab">Plan</button>
-			<button class="tb-tab active">Write</button>
-			<button class="tb-tab">Chat</button>
-			<button class="tb-tab">Preview</button>
-			<div class="tb-sep"></div>
-			<span class="tb-info">Everything &nbsp;|&nbsp; Full Manuscript</span>
-			<span class="tb-info" style="color: var(--text-faint);">10,712
-				words &nbsp;&middot;&nbsp; 42 pages</span>
-		</div>
-
-		<!-- WRITE PANEL: 2×2 grid of resizable frames -->
-		<div id="write-panel">
-
-			<!-- MAP FRAME (top-left): clickable map for location navigation -->
-			<div class="frame" id="map-frame">
-				<div class="map">
-					<div id="north-gate" class="sector">North Gate</div>
-					<div id="north-ext" class="sector">
-						<div class="sector">North Exterior</div>
-						<div class="facility sauna">Sauna</div>
-						<div class="facility garden">Labyrinthine Garden</div>
-						<div class="facility tennis">Tennis Court</div>
-						<div class="facility pool">Outdoor Pool</div>
-					</div>
-					<div id="west-1f" class="sector">
-						<div class="sector">West Wing 1F</div>
-						<div class="facility hguest1">High-end Guestroom 1</div>
-						<div class="facility guest1">Guestroom 1</div>
-						<div class="facility hguest2">High-end Guestroom 2</div>
-						<div class="facility hguest3">High-end Guestroom 3</div>
-						<div class="facility guest2">Guestroom 2</div>
-					</div>
-					<div id="foyer-1f" class="sector">
-						<div class="sector">Grand Foyer</div>
-						<div class="facility gym">Gym</div>
-						<div class="facility pub">Pub</div>
-						<div class="facility spa">Spa</div>
-						<div class="facility dining">Dining Room</div>
-						<div class="facility meet">Meeting Room</div>
-					</div>
-					<div id="east-1f" class="sector">
-						<div class="sector">East Wing 1F</div>
-						<div class="facility lib">Library</div>
-						<div class="facility master">Master Suite</div>
-						<div class="facility family">Family Room</div>
-						<div class="facility assist">Assistant Room</div>
-						<div class="facility office">Personal Office</div>
-					</div>
-					<div id="west-2f" class="sector">
-						<div class="sector">West Wing 2F</div>
-						<div class="facility butler">Butler Room</div>
-						<div class="facility kitchen">Kitchen Room</div>
-						<div class="facility maid">Multi Maid Rooms</div>
-					</div>
-					<div id="south-yard" class="sector">
-						<div class="sector">South Courtyard</div>
-						<div class="facility patio">Patio</div>
-						<div class="facility stable">Horse Stable</div>
-						<div class="facility garage">Garage</div>
-					</div>
-					<div id="east-2f" class="sector">
-						<div class="sector">East Wing 2F</div>
-						<div class="facility cinema">Private Cinema</div>
-						<div class="facility film">Film Studio</div>
-						<div class="facility multi">Multi Guest Rooms X</div>
-					</div>
-					<div id="south-gate" class="sector">South Gate</div>
-				</div>
-			</div>
-			<!-- /map-frame -->
-
-			<!-- SUMMARY FRAME (top-right): current scene synopsis -->
-			<div class="frame" id="sum-frame">
-				<div class="scene-title">Scene Summary</div>
-				<p>Act [[${scene.act}]] - Chapter [[${scene.chapter}]]</p>
-				<!-- Scene summary: plain text only -->
-				<div class="scene-text" id="scene-sum" contenteditable="true"
-					spellcheck="true" th:text="*{summary}"></div>
-			</div>
-			<!-- /sum-frame -->
-
-			<!-- PLOT FRAME (bottom-left): narrative scene plot + player input -->
-			<div class="frame" id="plot-frame">
-				<!-- Contenteditable prose area (acts as a manuscript page; supports floating format toolbar) -->
-				<!-- Scene plot: stored HTML rendered unescaped (sanitized on save) -->
-				<div id="scene-plot" class="scene-text" contenteditable="true"
-					spellcheck="true" th:utext="*{plot}"></div>
-
-				<!-- Player input: textarea + Send button -->
-				<div class="text-input-row">
-					<textarea id="player-input" rows="2"
-						placeholder="Type an action or note…"></textarea>
-					<button class="send-btn">Send</button>
-				</div>
-			</div>
-			<!-- /plot-frame -->
-
-			<!-- IMAGE FRAME (bottom-right): AI artwork display + column/row resizer handles -->
-			<!-- Resizers are placed here so they sit exactly on the shared grid borders -->
-			<div class="frame" id="img-frame">
-				<!-- Column resizer: drag to adjust left/right column split -->
-				<div class="v-resizer" id="col-resizer"></div>
-				<!-- Row resizer: drag to adjust top/bottom row split -->
-				<div class="h-resizer" id="row-resizer"></div>
-				<div id="img-placeholder">Artwork appears here.</div>
-				<div class="img-label">AI image generation — coming soon</div>
-			</div>
-			<!-- /img-frame -->
-
-		</div>
-		<!-- /write-panel -->
-		<input id="scene-id" type="hidden" th:field="*{id}" />
-	</form>
-	<!-- /main -->
+			<!-- /write-panel -->
+			<input id="scene-id" type="hidden" th:field="*{id}" />
+		</form>
+		<!-- /main -->
 
 	</div>
 	<!-- /app -->
