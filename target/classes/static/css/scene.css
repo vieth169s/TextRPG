@@ -481,7 +481,7 @@ html, body {
 }
 
 /* Portrait thumbnail button (click to upload image) */
-.ce-img {
+.ce-portrait {
 	width: 28px;
 	height: 28px;
 	flex-shrink: 0;
@@ -497,13 +497,13 @@ html, body {
 	margin-top: 2px;
 }
 
-.ce-img img.ce-portrait {
+.ce-portrait img.ce-portrait-img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 }
 
-.ce-img .ce-img-placeholder {
+.ce-portrait .ce-portrait-placeholder {
 	font-size: 14px;
 	color: var(--text-faint);
 	line-height: 1;

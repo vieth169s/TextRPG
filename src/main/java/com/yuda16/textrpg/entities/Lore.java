@@ -45,6 +45,9 @@ public class Lore implements java.io.Serializable {
 	@Column(name = "description", columnDefinition = "TEXT")
 	private String description;
 
+	@Column(name = "portrait_path", length = 255)
+	private String portraitPath;
+
 	@Column(name = "status")
 	private Byte status = 1;
 
@@ -59,12 +62,13 @@ public class Lore implements java.io.Serializable {
 	public Lore() {
 	}
 
-	public Lore(String name, String keyword, String category, String role, String description) {
+	public Lore(String name, String keyword, String category, String role, String description, String portraitPath) {
 		this.name = name;
 		this.keyword = keyword;
 		this.category = category;
 		this.role = role;
 		this.description = description;
+		this.portraitPath = portraitPath;
 	}
 
 	public Integer getId() {
@@ -113,6 +117,14 @@ public class Lore implements java.io.Serializable {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public String getPortraitPath() {
+		return this.portraitPath;
+	}
+
+	public void setPortraitPath(String portraitPath) {
+		this.portraitPath = portraitPath;
 	}
 
 	public Byte getStatus() {

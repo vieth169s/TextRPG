@@ -24,8 +24,7 @@ public class LoreServiceImpl implements LoreService {
 
 	@Override
 	public Lore findById(int id) {
-		return loreRepository.findById(id)
-				.orElseThrow(() -> new NoSuchElementException("No Loreaa8a find with ID:\" + id"));
+		return loreRepository.findById(id);
 	}
 
 	@Override

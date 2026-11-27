@@ -116,8 +116,8 @@ function renderMentionsBar(count) {
 /* openLoreDetails: populates and shows the lore details panel for the given entry id */
 async function openLoreDetails(id) {
     try {
-        const response = await fetch(`/scenes/readLoreById
-			?id=${id}`, {
+        const response = await fetch(`/lore/readLore
+									?id=${id}`, {
             method: "GET",
             headers: { "Content-type": "application/json" }
         });
@@ -130,18 +130,15 @@ async function openLoreDetails(id) {
         document.getElementById('ld-name').value = lore.name;
         document.getElementById('ld-category').value = lore.category;
         document.getElementById('ld-role').value = lore.role;
-
-        // Portrait — prefer previously uploaded image, then mirror from sidebar if available
-        const img = document.getElementById('ld-portrait-img');
-        const ph = document.getElementById('ld-portrait-placeholder');
-        if (cdPortraitStore[id]) {
-            img.src = cdPortraitStore[id]; img.style.display = 'block'; ph.style.display = 'none';
+        const ldPortrait = document.getElementById('ld-portrait-img');
+        const ldPlaceholder = document.getElementById('ld-portrait-placeholder');
+        if (lore.portraitPath) {
+            ldPortrait.src = lore.portraitPath;
+            ldPortrait.style.display = 'block';
+            ldPlaceholder.style.display = 'none';
         } else {
-            img.style.display = 'none'; ph.style.display = '';
-            const sidePortrait = document.querySelector(`.lore[data-id="${id}"] .ce-portrait`);
-            if (sidePortrait && sidePortrait.style.display !== 'none') {
-                img.src = sidePortrait.src; img.style.display = 'block'; ph.style.display = 'none';
-            }
+            ldPortrait.style.display = 'none';
+            ldPlaceholder.style.display = 'block';
         }
 
         // Stats bar
@@ -159,7 +156,7 @@ async function openLoreDetails(id) {
         // Extra fields stub (future use)
         document.getElementById('ld-extra-fields').innerHTML = '';
 
-        document.getElementById('ld-id').value = lore.id || '';
+        document.getElementById('ld-id').value = lore.id || 0;
 
         details.dataset.activeId = id;
         updateDetailsPosition();
@@ -169,14 +166,13 @@ async function openLoreDetails(id) {
     }
 }
 
-
 /* Update lore details panel */
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("lore-details");
     let debounceTimer;
 
     // Fetch API to Controller
-    function saveLoreData() {
+    function saveLoreDetail() {
         const data = {
             id: document.getElementById("ld-id").value,
             category: document.getElementById("ld-category").value,
@@ -185,7 +181,7 @@ document.addEventListener("DOMContentLoaded", () => {
             keyword: document.getElementById("ld-keyword-input").value,
             description: document.getElementById("ld-desc-textarea").value
         };
-        fetch("/scenes/updateLore", {
+        fetch("/lore/updateLore", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -197,15 +193,20 @@ document.addEventListener("DOMContentLoaded", () => {
             return response.json();
         }).then(result => {
             console.log("Save:", result);
+            // Keep the new lore's id so later autosaves update it instead of inserting again
+            if (result.lore) {
+                document.getElementById("ld-id").value = result.newLore.id;
+				
+            }
         }).catch(error => {
-            console.error("saveLoreData:", error);
+            console.error("saveLoreDetail:", error);
         });
     }
 
     // Debounce: Wait for input stopping in 2000ms before sending data
     function triggerAutoSave() {
         clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(saveLoreData, 2000);
+        debounceTimer = setTimeout(saveLoreDetail, 2000);
     }
 
     // Listen all event changes in input, textarea, select in form
@@ -220,7 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Dropdown select: use 'change' to trigger after choosing
         if (element.tagName === "SELECT") {
-            element.addEventListener("change", saveLoreData);
+            element.addEventListener("change", saveLoreDetail);
         }
     });
 
@@ -230,30 +231,57 @@ document.addEventListener("DOMContentLoaded", () => {
         roleDropdown.addEventListener("click", (e) => {
             if (e.target?.tagName === "LI") {
                 document.getElementById("ld-role").value = e.target.textContent;
-                saveLoreData();
+                saveLoreDetail();
             }
         });
     }
 
+    /* Portrait upload inside details panel: updates panel + mirrors to sidebar entry */
+    document.getElementById('ld-portrait-wrap').addEventListener('click', () => {
+        document.getElementById('ld-portrait-input').click();
+    });
+    document.getElementById('ld-portrait-input').addEventListener('change', function() {
+        const file = this.files[0]; if (!file) return;
+        const url = URL.createObjectURL(file);
+        const id = details.dataset.activeId;
+        if (id) cdPortraitStore[id] = url;
+        saveLorePortrait(file);
+        if (id) {
+            const cePortrait = document.querySelector(`.lore[data-id="${id}"] .ce-portrait-img`);
+            const cePlaceholder = document.querySelector(`.lore[data-id="${id}"] .ce-portrait-placeholder`);
+            if (cePortrait) { cePortrait.src = url; cePortrait.style.display = 'block'; }
+            if (cePlaceholder) { cePlaceholder.style.display = 'none'; }
+        }
+    });
+
     // Separate handling for portrait image files (AJAX image upload)
-    const portraitInput = document.getElementById("ld-portrait-input");
-    if (portraitInput) {
-        portraitInput.addEventListener("change", () => {
-            const file = portraitInput.files[0];
-            if (!file) return;
-
-            const formData = new FormData();
-            formData.append("image", file);
-            // formData.append("loreId", document.getElementById("lore-id").value); // Nếu cần id để liên kết
-
-            fetch("/api/lore/upload-portrait", {
-                method: "POST",
-                body: formData // Not set the Content-Type header when sending FormData; browser defines it automatically.
-            })
-                .then(res => res.json())
-                .then(imgResult => console.log("Image uploaded successfully:", imgResult))
-                .catch(err => console.error("Error loading image:", err));
-        });
+    function saveLorePortrait(file) {
+        const formData = new FormData();
+        formData.append("portrait", file);
+        const loreId = document.getElementById("ld-id").value;
+        if (loreId == null || loreId == 0) return;
+        formData.append("loreId", loreId);
+        fetch("/lore/updatePortrait", {
+            method: "POST",
+            body: formData
+        }).then(res => {
+            if (!res.ok) throw new Error("Upload failed");
+            return res.json();
+        }).then(result => {
+            console.log("Portrait uploaded successfully:", result);
+            // Update portrait preview immediately
+            const ldPortrait = document.getElementById("ld-portrait-img");
+            const ldPlaceholder = document.getElementById("ld-portrait-placeholder");
+            if (result.portraitUrl && ldPortrait) {
+                ldPortrait.src = result.portraitUrl;
+                ldPortrait.style.display = "block";
+                if (ldPlaceholder) ldPlaceholder.style.display = "none";
+                const cePortrait = document.querySelector(`.lore[data-id="${id}"] .ce-portrait-img`);
+                const cePlaceholder = document.querySelector(`.lore[data-id="${id}"] .ce-portrait-placeholder`);
+                if (cePortrait) { cePortrait.src = url; cePortrait.style.display = 'block'; }
+                if (cePlaceholder) { cePlaceholder.style.display = 'none'; }
+            }
+        }).catch(err => console.error("Error loading image:", err));
     }
 });
 
@@ -294,29 +322,9 @@ document.getElementById('ld-copy-btn').addEventListener('click', function(e) {
 document.getElementById('ld-progressions-btn').addEventListener('click', () => { /* stub */ });
 document.getElementById('ld-history-btn').addEventListener('click', () => { /* stub */ });
 
-/* Portrait upload inside details panel: updates panel + mirrors to sidebar entry */
-document.getElementById('ld-portrait-wrap').addEventListener('click', () => {
-    document.getElementById('ld-portrait-input').click();
-});
-document.getElementById('ld-portrait-input').addEventListener('change', function() {
-    const file = this.files[0]; if (!file) return;
-    const url = URL.createObjectURL(file);
-    const id = details.dataset.activeId;
-    if (id) cdPortraitStore[id] = url;
-    const img = document.getElementById('ld-portrait-img');
-    img.src = url; img.style.display = 'block';
-    document.getElementById('ld-portrait-placeholder').style.display = 'none';
-    if (id) {
-        const sidePortrait = document.querySelector(`.lore[data-id="${id}"] .ce-portrait`);
-        const sidePh = document.querySelector(`.lore[data-id="${id}"] .ce-img-placeholder`);
-        if (sidePortrait) { sidePortrait.src = url; sidePortrait.style.display = 'block'; }
-        if (sidePh) { sidePh.style.display = 'none'; }
-    }
-});
-
-
 /* New Lore */
 document.getElementById('lore-new-btn').addEventListener('click', async () => {
+    document.getElementById("ld-id").value = 0;
     await openLoreDetails(0)
 });
 
@@ -495,7 +503,7 @@ document.addEventListener("DOMContentLoaded", () => {
             sceneId: document.getElementById("scene-id").value,
             scenePlot: document.getElementById("scene-plot").innerHTML,
         };
-        fetch("/scenes/updateMap", {
+        fetch("/scene/updateMap", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -534,7 +542,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 /* ====== PLOT FRAME - SCENE ====== */
-
 document.addEventListener("DOMContentLoaded", () => {
     const fmtBar = document.getElementById('format-toolbar');
     const scenePlot = document.getElementById('scene-plot');
@@ -580,7 +587,7 @@ document.addEventListener("DOMContentLoaded", () => {
             plot: document.getElementById("scene-plot").innerHTML,
             summary: document.getElementById("scene-sum").textContent // plain text, not innerHTML
         };
-        fetch("/scenes/updatePlot", {
+        fetch("/scene/updatePlot", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

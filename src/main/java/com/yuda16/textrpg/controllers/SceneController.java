@@ -1,8 +1,8 @@
 package com.yuda16.textrpg.controllers;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -28,10 +28,14 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 
 @Controller
-@RequestMapping("scenes")
+@RequestMapping("scene")
 public class SceneController {
+	/* PLOT_SAFELIST: relaxed formatting tags + "class" on <p>, so map-movement lines keep their styling */
+	private static final Safelist PLOT_SAFELIST = Safelist.relaxed().addAttributes("p", "class");
 	private static final String TEMPLATE_TXT = "scene_template";
-	private static final String STATUS_TXT = "status";
+	private static final String STATUS_TXT = "Status";
+	private static final String SUCCESS_TXT = "Success";
+	private static final String ERROR_TXT = "error";
 	private final SceneService sceneService;
 	private final LoreService loreService;
 	private final BookService bookService;
@@ -59,6 +63,15 @@ public class SceneController {
 			modelMap.addAttribute("book", book);
 			Scene scene = sceneService.findLatestSceneByBookId(book.getId());
 			List<Lore> lores = loreService.findAll();
+			Map<Category, List<Lore>> loresByCategory = new LinkedHashMap<>();
+			for (Category category : Category.values()) {
+				List<Lore> matching = lores.stream().filter(l -> category.name().equalsIgnoreCase(l.getCategory())
+						|| category.getName().equalsIgnoreCase(l.getCategory())).toList();
+				if (!matching.isEmpty()) {
+					loresByCategory.put(category, matching);
+				}
+			}
+			modelMap.addAttribute("loresByCategory", loresByCategory);
 			modelMap.addAttribute("scene", scene);
 			modelMap.addAttribute("lores", lores);
 			modelMap.addAttribute("lore", new Lore());
@@ -71,50 +84,21 @@ public class SceneController {
 		return TEMPLATE_TXT;
 	}
 
-	@GetMapping(value = "readLoreById")
-	@ResponseBody
-	public Map<String, Object> readLoreById(@RequestParam String id) {
-		try {
-			Map<String, Object> response = new HashMap<>();
-			if (Integer.parseInt(id) == 0) {
-				response.put("lore", new Lore());
-			} else {
-				response.put("lore", loreService.findById(Integer.parseInt(id)));
-			}
-			response.put("categories", Category.values());
-			return response;
-		} catch (Exception e) {
-			e.printStackTrace();
-			return Collections.emptyMap();
-		}
-	}
-
-	@PostMapping(value = "updateLore")
-	@ResponseBody
-	public Map<String, String> updateLore(@RequestBody Lore lore) {
-		Map<String, String> response = new HashMap<>();
-		try {
-			loreService.save(lore);
-			response.put(STATUS_TXT, "Success");
-		} catch (Exception e) {
-			e.printStackTrace();
-			response.put(STATUS_TXT, "Error");
-		}
-		return response;
-	}
-
 	@PostMapping(value = "updatePlot")
 	@ResponseBody
-	public Map<String, String> updatePlot(@RequestBody Scene scene) {
+	public Map<String, String> updatePlot(@RequestBody Scene data) {
 		Map<String, String> response = new HashMap<>();
 		try {
-			// Whitelist basic formatting tags (p, b, i, u, s, ul, ol, li, blockquote, br...)
-			scene.setPlot(Jsoup.clean(scene.getPlot(), Safelist.relaxed()));
+			// Load the persisted scene so untouched columns keep their values
+			Scene scene = sceneService.findById(data.getId());
+			// Update only the fields sent by the client; whitelist basic formatting tags
+			scene.setPlot(Jsoup.clean(data.getPlot(), PLOT_SAFELIST));
+			scene.setSummary(data.getSummary());
 			sceneService.save(scene);
-			response.put(STATUS_TXT, "Success");
+			response.put(STATUS_TXT, SUCCESS_TXT);
 		} catch (Exception e) {
 			e.printStackTrace();
-			response.put(STATUS_TXT, "Error");
+			response.put(STATUS_TXT, ERROR_TXT);
 		}
 		return response;
 	}
@@ -125,29 +109,15 @@ public class SceneController {
 		Map<String, String> response = new HashMap<>();
 		try {
 			Scene scene = sceneService.findById(mapDTO.getSceneId());
-			scene.setPlot(mapDTO.getScenePlot());
-
+			// Sanitize like updatePlot, since the plot is rendered with th:utext
+			scene.setPlot(Jsoup.clean(mapDTO.getScenePlot(), PLOT_SAFELIST));
 			sceneService.save(scene);
-			response.put(STATUS_TXT, "Success");
+			response.put(STATUS_TXT, SUCCESS_TXT);
 		} catch (Exception e) {
 			e.printStackTrace();
-			response.put(STATUS_TXT, "Error");
+			response.put(STATUS_TXT, ERROR_TXT);
 		}
 		return response;
-	}
-}
-
-enum Category {
-	CHARACTER("Character"), OBJECT_ITEM("Object/Item"), PLACE("Place"), OTHER("Other");
-
-	private final String name;
-
-	Category(String name) {
-		this.name = name;
-	}
-
-	public String getName() {
-		return name;
 	}
 }
 
