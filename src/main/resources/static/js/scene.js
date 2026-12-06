@@ -192,11 +192,10 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!response.ok) throw new Error("Network response was not ok");
             return response.json();
         }).then(result => {
-            console.log("Save:", result);
-            // Keep the new lore's id so later autosaves update it instead of inserting again
-            if (result.lore) {
-                document.getElementById("ld-id").value = result.newLore.id;
-				
+            const savedLore = result.lore;
+            if (savedLore) {
+                document.getElementById("ld-id").value = savedLore.id;
+                updateLoreListItem(savedLore);
             }
         }).catch(error => {
             console.error("saveLoreDetail:", error);
@@ -282,6 +281,48 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (cePlaceholder) { cePlaceholder.style.display = 'none'; }
             }
         }).catch(err => console.error("Error loading image:", err));
+    }
+
+    // update lore in lore-list after updateLore
+    function updateLoreListItem(lore) {
+        let item = document.querySelector(`.lore[data-id="${lore.id}"]`);
+        if (!item) {
+            // new lore -> create sidebar entry
+            item = document.createElement("div");
+            item.className = "lore";
+            item.dataset.id = lore.id;
+
+            item.innerHTML = `
+	            <div class="ce-portrait">
+	                <span class="ce-portrait-placeholder">&#128100;</span>
+	                <img class="ce-portrait-img" style="display:none;" alt="portrait">
+	            </div>
+	            <div class="ce-body">
+	                <div class="ce-header">
+	                    <span class="ce-name"></span>
+	                    <span class="ce-badge badge-role"></span>
+	                </div>
+	                <div class="ce-desc"></div>
+	            </div>
+	        `;
+
+            const section = document.getElementById(
+                `section-${lore.category.toLowerCase()}`
+            );
+            if (section) {
+                section.appendChild(item);
+            }
+        }
+        item.querySelector(".ce-name").textContent = lore.name || "";
+        item.querySelector(".ce-badge").textContent = lore.role || "";
+        item.querySelector(".ce-desc").textContent = (lore.description || "").substring(0, 50);
+        const img = item.querySelector(".ce-portrait-img");
+        const placeholder = item.querySelector(".ce-portrait-placeholder");
+        if (lore.portraitPath) {
+            img.src = lore.portraitPath;
+            img.style.display = "block";
+            if (placeholder) placeholder.style.display = "none";
+        }
     }
 });
 

@@ -65,7 +65,6 @@ public class LoreController {
 		Map<String, Object> response = new HashMap<>();
 		try {
 			boolean hasName = data.getName() != null && !data.getName().isEmpty();
-
 			if (data.getId() != null && data.getId() != 0) {
 				Lore lore = loreService.findById(data.getId());
 				if (lore == null) {
@@ -82,7 +81,8 @@ public class LoreController {
 					lore.setRole(data.getRole());
 					lore.setDescription(data.getDescription());
 				}
-				loreService.save(lore);
+				lore = loreService.save(lore);
+				response.put("lore", lore);
 				response.put(STATUS_TXT, SUCCESS_TXT);
 			} else {
 				if (hasName) {
@@ -93,7 +93,7 @@ public class LoreController {
 					lore.setRole(data.getRole());
 					lore.setDescription(data.getDescription());
 					lore = loreService.save(lore);
-					response.put("newLore", lore);
+					response.put("lore", lore);
 					response.put(STATUS_TXT, SUCCESS_TXT);
 				} else {
 					response.put(STATUS_TXT, EMPTY_TXT);
