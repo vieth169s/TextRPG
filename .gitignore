@@ -1,0 +1,16 @@
+# Eclipse workspace & metadata
+.metadata/
+.settings/
+.classpath
+.project
+bin/
+
+# Maven / Gradle build outputs
+target/
+build/
+.mvn/timing.properties
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log

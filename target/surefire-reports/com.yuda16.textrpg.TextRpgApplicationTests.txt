@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.yuda16.textrpg.TextRpgApplicationTests
--------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.08 s -- in com.yuda16.textrpg.TextRpgApplicationTests
